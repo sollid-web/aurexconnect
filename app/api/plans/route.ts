@@ -5,10 +5,12 @@ import { z } from 'zod'
 
 const planSchema = z.object({ name: z.string().trim().min(2).max(50), roiPercent: z.coerce.number().finite().min(0).max(10000), minAmount: z.coerce.number().finite().min(0), maxAmount: z.number().finite().positive().nullable(), durationDays: z.coerce.number().int().min(1).max(3650), referralBonus: z.coerce.number().finite().min(0).max(100), description: z.string().max(500).nullable().optional(), features: z.array(z.string().max(160)).max(20).default([]), isActive: z.boolean().default(true) })
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const includeInactive = req.nextUrl.searchParams.get('includeInactive') === 'true'
+    const admin = includeInactive ? await requireActiveAdmin() : null
     const plans = await prisma.plan.findMany({
-      where: { isActive: true },
+      where: admin ? {} : { isActive: true },
       orderBy: { minAmount: 'asc' },
     })
     return NextResponse.json(plans)
