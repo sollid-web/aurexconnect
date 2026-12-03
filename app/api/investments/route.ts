@@ -7,6 +7,7 @@ import { addDays } from 'date-fns'
 import { z } from 'zod'
 import { investmentActivatedEmail, sendEmail } from '@/lib/email'
 import { usdToApx } from '@/lib/apx'
+import { GOLD_REUSE_ERROR, hasCompletedGoldCycle, isGoldPlanName } from '@/lib/investment-policy'
 
 const investSchema = z.object({
   planId: z.string().min(1, 'Plan is required'),
@@ -30,6 +31,9 @@ export async function POST(req: NextRequest) {
     if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 })
     if (!plan) return NextResponse.json({ error: 'Plan not found' }, { status: 404 })
     if (!plan.isActive) return NextResponse.json({ error: 'This plan is no longer available' }, { status: 400 })
+    if (isGoldPlanName(plan.name) && await hasCompletedGoldCycle(user.id)) {
+      return NextResponse.json({ error: GOLD_REUSE_ERROR }, { status: 400 })
+    }
 
     if (amount < plan.minAmount || (plan.maxAmount !== null && amount > plan.maxAmount)) {
       return NextResponse.json(

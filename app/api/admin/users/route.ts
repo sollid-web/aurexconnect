@@ -7,6 +7,7 @@ import { balanceAdjustmentEmail, investmentActivatedEmail, passwordResetEmail, s
 import { createHash, randomBytes } from 'crypto'
 import { z } from 'zod'
 import bcrypt from 'bcryptjs'
+import { GOLD_REUSE_ERROR, hasCompletedGoldCycle, isGoldPlanName } from '@/lib/investment-policy'
 import { usdToApx } from '@/lib/apx'
 
 async function audit(adminId: string, targetUserId: string, action: string, details?: string) {
@@ -313,6 +314,9 @@ export async function PATCH(req: NextRequest) {
     const plan = await prisma.plan.findUnique({ where: { id: planId } })
     if (!plan || !plan.isActive) {
       return NextResponse.json({ error: 'Plan not found or inactive' }, { status: 404 })
+    }
+    if (isGoldPlanName(plan.name) && await hasCompletedGoldCycle(userId)) {
+      return NextResponse.json({ error: GOLD_REUSE_ERROR }, { status: 400 })
     }
 
     if (investmentAmount < plan.minAmount || (plan.maxAmount !== null && investmentAmount > plan.maxAmount)) {
