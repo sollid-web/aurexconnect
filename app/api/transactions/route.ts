@@ -137,7 +137,7 @@ export async function GET() {
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const transactions = await prisma.transaction.findMany({
-    where: { userId: session.user.id },
+    where: { userId: session.user.id, currency: { not: 'APX' } },
     orderBy: { createdAt: 'desc' },
     take: 50,
   })

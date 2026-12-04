@@ -6,7 +6,6 @@ import { createNotification } from '@/lib/notifications'
 import { addDays } from 'date-fns'
 import { z } from 'zod'
 import { investmentActivatedEmail, sendEmail } from '@/lib/email'
-import { usdToApx } from '@/lib/apx'
 import { GOLD_REUSE_ERROR, hasCompletedGoldCycle, isGoldPlanName } from '@/lib/investment-policy'
 
 const investSchema = z.object({
@@ -50,7 +49,6 @@ export async function POST(req: NextRequest) {
     }
 
     const expectedProfit = parseFloat(((amount * plan.roiPercent) / 100).toFixed(2))
-    const estimatedApxReward = usdToApx(expectedProfit)
     const endDate = addDays(new Date(), plan.durationDays)
 
     // Atomic: create investment + deduct balance + record transaction
@@ -84,7 +82,7 @@ export async function POST(req: NextRequest) {
     await createNotification(
       user.id,
       '🚀 Investment Activated',
-      `Your $${amount.toFixed(2)} USD principal is invested in ${plan.name}. At maturity, the principal returns to your USD balance and the $${expectedProfit.toFixed(2)} USD ROI basis converts to an estimated ${estimatedApxReward.toFixed(8)} APX at the published $0.00072/APX rate. APX is credited to the internal APX wallet ledger; no on-chain transfer is made.`,
+      `Your $${amount.toFixed(2)} USD principal is invested in ${plan.name}. At maturity, your principal and expected $${expectedProfit.toFixed(2)} USD profit will be credited to your USD balance.`,
       'success',
       '/dashboard'
     )
@@ -95,7 +93,6 @@ export async function POST(req: NextRequest) {
         message: 'Investment created successfully',
         investment,
         expectedProfit,
-        estimatedApxReward,
         endDate,
       },
       { status: 201 }
@@ -128,7 +125,8 @@ export async function GET() {
       const elapsedMs = now.getTime() - inv.startDate.getTime()
       const progress = inv.status === 'COMPLETED' ? 100 : Math.min(100, Math.round((elapsedMs / totalMs) * 100))
       const daysLeft = Math.max(0, Math.ceil((inv.endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)))
-      return { ...inv, progress, daysLeft }
+      const { apxPaid, ...safeInvestment } = inv
+      return { ...safeInvestment, progress, daysLeft }
     })
 
     return NextResponse.json(annotated)

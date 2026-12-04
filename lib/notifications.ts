@@ -76,9 +76,9 @@ export const Notifs = {
     type: 'success' as NotifType,
     link: '/dashboard',
   }),
-  apxMaturity: (apxAmount: number, principalUsd: number, planName: string, roiBasisUsd: number) => ({
+  investmentMatured: (principalUsd: number, roiUsd: number, planName: string) => ({
     title: '✅ Investment Matured',
-    message: `Your ${planName} investment matured. $${principalUsd.toFixed(2)} USD principal was returned to your USD balance. ${apxAmount.toFixed(8)} APX was credited to your internal APX wallet for $${roiBasisUsd.toFixed(2)} USD profit basis. No on-chain transfer was made.`,
+    message: `Your ${planName} investment matured. $${principalUsd.toFixed(2)} principal and $${roiUsd.toFixed(2)} profit were credited to your USD balance.`,
     type: 'success' as NotifType,
     link: '/dashboard',
   }),

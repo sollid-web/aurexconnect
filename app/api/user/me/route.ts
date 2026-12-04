@@ -26,10 +26,8 @@ export async function GET() {
         country: true,
         role: true,
         balance: true,
-        apxBalance: true,
         totalDeposited: true,
         totalProfit: true,
-        totalApxEarned: true,
         totalWithdrawn: true,
         referralCode: true,
         referredBy: true,
@@ -40,7 +38,8 @@ export async function GET() {
           orderBy: { createdAt: 'desc' },
           take: 5,
         },
-        transactions: {
+          transactions: {
+            where: { currency: { not: 'APX' } },
           orderBy: { createdAt: 'desc' },
           take: 10,
         },
@@ -56,7 +55,11 @@ export async function GET() {
 
     if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 })
 
-    return NextResponse.json({ ...user, referrals: { count: referredUsers.length, users: referredUsers } })
+    const safeUser = {
+      ...user,
+      investments: user.investments.map(({ apxPaid, ...investment }) => investment),
+    }
+    return NextResponse.json({ ...safeUser, referrals: { count: referredUsers.length, users: referredUsers } })
   } catch (error) {
     return NextResponse.json({ error: 'Failed to fetch user data' }, { status: 500 })
   }

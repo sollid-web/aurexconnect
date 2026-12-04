@@ -24,10 +24,8 @@ export async function GET(req: NextRequest) {
       country: true,
       role: true,
       balance: true,
-      apxBalance: true,
       totalDeposited: true,
       totalProfit: true,
-      totalApxEarned: true,
       totalWithdrawn: true,
       referralCode: true,
       kycStatus: true,
@@ -39,6 +37,7 @@ export async function GET(req: NextRequest) {
         orderBy: { createdAt: 'desc' },
       },
       transactions: {
+        where: { currency: { not: 'APX' } },
         orderBy: { createdAt: 'desc' },
         take: 30,
       },
@@ -53,5 +52,9 @@ export async function GET(req: NextRequest) {
 
   if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 })
 
-  return NextResponse.json({ ...user, adminAuditLogs })
+  const safeUser = {
+    ...user,
+    investments: user.investments.map(({ apxPaid, ...investment }) => investment),
+  }
+  return NextResponse.json({ ...safeUser, adminAuditLogs })
 }

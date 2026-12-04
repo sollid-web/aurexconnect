@@ -27,8 +27,7 @@ export function calculateRoiCredit(input: RoiCalculationInput) {
     nextRoiPaid,
     matured,
     shouldComplete,
-    // Principal is a USD ledger balance. Plan profit is converted to APX by
-    // the payout route and must never be added to the USD balance here.
+    // The processor credits principal and the outstanding plan profit in USD.
     creditAmount: input.principal,
   }
 }

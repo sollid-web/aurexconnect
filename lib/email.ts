@@ -78,15 +78,14 @@ export function kycRejectedEmail(name: string, reason?: string): EmailMessage {
   return { subject: 'Action required: KYC verification update', html: layout('KYC update', `${heading('Additional information required')}${paragraph(`Hi ${escapeHtml(name)}, our compliance team could not approve your KYC submission yet.`)}${panel(`<strong>Reason:</strong> ${escapeHtml(reason || 'Please submit clearer or valid documents.')}`)}<p style="margin:28px 0">${button('Review KYC', `${APP_URL}/dashboard/kyc`)}</p>`, 'Your KYC submission requires attention.') }
 }
 
-export function apxMaturityEmail(name: string, planName: string, principalUsd: number, roiBasisUsd: number, apxAmount: number, totalApxPaid: number): EmailMessage {
+export function investmentMaturityEmail(name: string, planName: string, principalUsd: number, roiUsd: number): EmailMessage {
   return {
-    subject: `${planName} investment matured — APX reward credited`,
-    html: layout('Investment maturity', `${heading('Your investment has matured')}${paragraph(`Hi ${escapeHtml(name)}, the ${escapeHtml(planName)} cycle is complete.`)}${panel(`<strong>USD principal returned:</strong> ${money(principalUsd)}<br><strong>USD ROI basis settled:</strong> ${money(roiBasisUsd)}<br><strong>APX credited:</strong> ${apxAmount.toFixed(8)} APX<br><strong>Total APX earned:</strong> ${totalApxPaid.toFixed(8)} APX<br><strong>Credit type:</strong> Internal APX wallet ledger; no on-chain transfer was made.`)}<p style="margin:28px 0">${button('View portfolio', `${APP_URL}/dashboard`)}</p>`, 'Your USD principal and APX maturity reward are shown separately.')
-  }
+    subject: `${planName} investment matured — USD credited`,
+    html: layout('Investment maturity', `${heading('Your investment has matured')}${paragraph(`Hi ${escapeHtml(name)}, the ${escapeHtml(planName)} cycle is complete.`)}${panel(`<strong>USD principal returned:</strong> ${money(principalUsd)}<br><strong>USD ROI credited:</strong> ${money(roiUsd)}<br><strong>Total USD credited:</strong> ${money(principalUsd + roiUsd)}`)}<p style="margin:28px 0">${button('View portfolio', `${APP_URL}/dashboard`)}</p>`, 'Your principal and investment profit have been credited in USD.')}
 }
 
 export function investmentActivatedEmail(name: string, planName: string, amount: number, expectedProfit: number, durationDays: number): EmailMessage {
-  return { subject: `${planName} investment activated`, html: layout('Investment activated', `${heading('Your investment is now active')}${paragraph(`Hi ${escapeHtml(name)}, your investment has been activated. At maturity, your USD principal is returned to your USD balance and plan profit is credited in APX to your internal APX wallet.`)}${panel(`<strong>Plan:</strong> ${escapeHtml(planName)}<br><strong>USD principal:</strong> ${money(amount)}<br><strong>USD profit basis:</strong> ${money(expectedProfit)}<br><strong>Duration:</strong> ${durationDays} days<br><strong>Payout:</strong> APX at the published $0.00072/APX internal redemption rate; no automatic on-chain transfer.`)}<p style="margin:28px 0">${button('View investment', `${APP_URL}/dashboard/plans`)}</p>`, 'Your investment has been activated.') }
+  return { subject: `${planName} investment activated`, html: layout('Investment activated', `${heading('Your investment is now active')}${paragraph(`Hi ${escapeHtml(name)}, your investment has been activated. At maturity, your USD principal and plan profit will be credited to your USD balance.`)}${panel(`<strong>Plan:</strong> ${escapeHtml(planName)}<br><strong>USD principal:</strong> ${money(amount)}<br><strong>Expected USD profit:</strong> ${money(expectedProfit)}<br><strong>Duration:</strong> ${durationDays} days`)}<p style="margin:28px 0">${button('View investment', `${APP_URL}/dashboard/plans`)}</p>`, 'Your investment has been activated.') }
 }
 
 export function balanceAdjustmentEmail(name: string, amount: number, direction: 'credited' | 'debited', note?: string): EmailMessage {

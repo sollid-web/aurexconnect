@@ -8,7 +8,6 @@ import { createHash, randomBytes } from 'crypto'
 import { z } from 'zod'
 import bcrypt from 'bcryptjs'
 import { GOLD_REUSE_ERROR, hasCompletedGoldCycle, isGoldPlanName } from '@/lib/investment-policy'
-import { usdToApx } from '@/lib/apx'
 
 async function audit(adminId: string, targetUserId: string, action: string, details?: string) {
   await prisma.adminAuditLog.create({ data: { adminId, targetUserId, action, details } }).catch(error => console.error('[Admin audit]', error))
@@ -336,7 +335,6 @@ export async function PATCH(req: NextRequest) {
     }
 
     const expectedProfit = Number(((investmentAmount * plan.roiPercent) / 100).toFixed(2))
-    const estimatedApxReward = usdToApx(expectedProfit)
     const endDate = addDays(new Date(), plan.durationDays)
 
     const ops: any[] = [
@@ -377,7 +375,7 @@ export async function PATCH(req: NextRequest) {
     await createNotification(
       userId,
       '🚀 Investment Activated',
-      `An investment of $${investmentAmount.toFixed(2)} USD principal in ${plan.name} has been activated. At maturity, the principal returns to your USD balance and the $${expectedProfit.toFixed(2)} USD ROI basis converts to an estimated ${estimatedApxReward.toFixed(8)} APX at the published $0.00072/APX rate. APX is credited to the internal APX wallet ledger; no on-chain transfer is made.`,
+      `An investment of $${investmentAmount.toFixed(2)} USD principal in ${plan.name} has been activated. At maturity, the principal and expected $${expectedProfit.toFixed(2)} USD profit will be credited to the user's USD balance.`,
       'success',
       '/dashboard'
     )
@@ -387,7 +385,6 @@ export async function PATCH(req: NextRequest) {
       message: `${plan.name} investment of $${investmentAmount} assigned to ${user.fullName}`,
       investment,
       expectedProfit,
-      estimatedApxReward,
       endDate,
     })
   }
